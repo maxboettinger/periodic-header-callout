@@ -1,0 +1,77 @@
+name: Release Obsidian plugin
+
+on:
+  push:
+    tags:
+      - "*"
+
+permissions: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the draft release
+      id-token: write # sign the attestation
+      attestations: write # store the attestation
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22.x"
+
+      - name: Check that the tag and version files agree
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          node <<'EOF'
+          const manifest = require('./manifest.json');
+          const { version, minAppVersion } = manifest;
+          const tag = process.env.TAG;
+          const problems = [];
+          if (tag !== version) problems.push(`Tag ${tag} differs from manifest.json version ${version}.`);
+          for (const file of ['package.json', 'package-lock.json']) {
+            const found = require(`./${file}`).version;
+            if (found !== version) problems.push(`${file} has version ${found}, manifest.json has ${version}.`);
+          }
+          const listed = require('./versions.json')[version];
+          if (listed !== minAppVersion) {
+            problems.push(`versions.json lists ${listed} for ${version}, manifest.json requires ${minAppVersion}.`);
+          }
+          if (problems.length) {
+            console.error(problems.join('\n'));
+            process.exit(1);
+          }
+          EOF
+
+      - name: Test, build and lint
+        run: |
+          npm ci
+          npm test
+          npm run build
+          npm run lint
+
+      - name: Check the release assets
+        run: |
+          for asset in main.js manifest.json styles.css; do
+            test -s "$asset" || { echo "Missing or empty asset: $asset" >&2; exit 1; }
+          done
+
+      - name: Generate artifact attestation
+        uses: actions/attest@v4
+        with:
+          subject-path: |
+            main.js
+            manifest.json
+            styles.css
+
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" --verify-tag --title "$TAG" --draft \
+            main.js manifest.json styles.css

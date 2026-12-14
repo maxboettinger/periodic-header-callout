@@ -1,0 +1,42 @@
+{
+  "name": "periodic-header-callout",
+  "version": "1.0.0",
+  "description": "Add previous and next arrows to a periodic callout so you can step through daily, weekly, monthly, quarterly, yearly and custom periodic notes.",
+  "main": "main.js",
+  "type": "module",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint .",
+    "version": "node version-bump.mjs && git add manifest.json versions.json"
+  },
+  "keywords": [
+    "obsidian",
+    "obsidian-plugin",
+    "periodic-notes",
+    "daily-notes",
+    "callout"
+  ],
+  "author": "Max Boettinger",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22.15.17",
+    "esbuild": "0.28.2",
+    "eslint": "^9.39.4",
+    "eslint-plugin-obsidianmd": "^0.6.0",
+    "globals": "^17.6.0",
+    "jiti": "^2.6.1",
+    "jsdom": "^27.4.0",
+    "obsidian": "^1.13.1",
+    "tslib": "^2.8.1",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^4.1.12"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "fsevents@2.3.3": true
+  }
+}

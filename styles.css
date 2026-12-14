@@ -1,0 +1,228 @@
+/* Periodic Header Callout — all layout lives here; JS only adds attribute-driven buttons. */
+
+/* ===== Callout identity =====
+   Leave the callout palette to Obsidian and the theme. They can use different
+   color formats, even on the same Obsidian version. */
+.callout[data-callout="periodic"]:where(.phc-enhanced) {
+	--phc-nav-size: 28px;
+	--phc-nav-inset: var(--size-4-2);
+	--phc-icon-size: 18px;
+	/* Distance from the callout's edge to the inner edge of the arrow. */
+	--phc-nav-gutter: calc(var(--phc-nav-size) + var(--phc-nav-inset));
+	--phc-hit-size: 44px;
+	/* Tells the plugin that this stylesheet applies. Obsidian can render open notes before it does. */
+	--phc-stylesheet: 1;
+	position: relative;
+}
+/* A class of its own: it arrives after Obsidian has rendered the theme's icon, which stays in
+   the DOM so that removing the plugin's copy brings it back. */
+.callout[data-callout="periodic"]:where(.phc-calendar) {
+	--callout-icon: lucide-calendar-days;
+}
+.callout[data-callout="periodic"] > .callout-title > .phc-callout-icon ~ .callout-icon {
+	display: none;
+}
+
+/* Make room at both edges so title and content never run under the arrows or their hit
+   areas, and trim the theme's own side padding on title/content so the text sits close. */
+@media not print {
+	.callout[data-callout="periodic"].phc-enhanced:where(:not(.phc-warned)) {
+		padding-inline: var(--phc-nav-gutter);
+	}
+	.callout[data-callout="periodic"].phc-enhanced:where(:not(.phc-warned)) > .callout-title,
+	.callout[data-callout="periodic"].phc-enhanced:where(:not(.phc-warned)) > .callout-content {
+		padding-inline: max(var(--size-4-1), calc(var(--phc-hit-size) - var(--phc-nav-gutter)));
+	}
+
+	/* Live Preview places its edit action over Next on one-line callouts. Older versions
+	   position the edit button itself, newer ones position its wrapper. */
+	.cm-callout:has(> .markdown-rendered > .callout.phc-enhanced:not(.phc-warned)) > :is(.edit-block-button, .embed-actions) {
+		right: calc(44px + var(--size-4-1));
+	}
+	.cm-callout > .markdown-rendered > .callout.phc-enhanced:not(.phc-warned) > .callout-title {
+		padding-right: calc(var(--phc-hit-size) - var(--phc-nav-gutter) + 36px);
+	}
+}
+
+/* ===== Arrows ===== */
+.callout[data-callout="periodic"] > .phc-nav {
+	/* Keep the optional RGB snippet override. Without it, use the theme's text color. */
+	--phc-nav-custom: rgb(var(--phc-nav-rgb));
+	--phc-nav-strength: 10%;
+	--phc-nav-shift: 0px;
+	--phc-nav-scale: 1;
+	position: absolute;
+	top: 50%;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--phc-nav-size);
+	height: var(--phc-nav-size);
+	margin: 0;
+	padding: 0;
+	border: none;
+	border-radius: 999px;
+	background-color: color-mix(in srgb, var(--phc-nav-custom, var(--text-normal)) var(--phc-nav-strength), transparent);
+	color: var(--text-normal);
+	box-shadow: none;
+	font-size: var(--phc-icon-size);
+	line-height: 1;
+	cursor: pointer;
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+	transform: translateY(-50%) translateX(var(--phc-nav-shift)) scale(var(--phc-nav-scale));
+	transition:
+		transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1),
+		background-color 150ms ease,
+		color 150ms ease;
+}
+.callout[data-callout="periodic"] > .phc-prev {
+	left: var(--phc-nav-inset);
+}
+.callout[data-callout="periodic"] > .phc-next {
+	right: var(--phc-nav-inset);
+}
+.callout[data-callout="periodic"] > .phc-nav svg {
+	width: var(--phc-icon-size);
+	height: var(--phc-icon-size);
+	stroke-width: 2.75;
+}
+/* Enlarge the hit area (≥ 44px) without growing the visible circle. It starts at the
+   callout's edge and ends where the text begins, so it never covers a link. Its transform
+   undoes the button's, so the area stays put while the circle moves. */
+.callout[data-callout="periodic"] > .phc-nav::after {
+	--phc-hit-center: calc(var(--phc-nav-inset) + var(--phc-nav-size) / 2);
+	content: "";
+	position: absolute;
+	inset-block: min(0px, calc((var(--phc-nav-size) - var(--phc-hit-size)) / 2));
+	width: max(var(--phc-hit-size), var(--phc-nav-gutter));
+	transform: scale(calc(1 / var(--phc-nav-scale))) translateX(calc(-1 * var(--phc-nav-shift)));
+	transition: inherit;
+}
+.callout[data-callout="periodic"] > .phc-prev::after {
+	left: calc(-1 * var(--phc-nav-inset));
+	transform-origin: var(--phc-hit-center) 50%;
+}
+.callout[data-callout="periodic"] > .phc-next::after {
+	right: calc(-1 * var(--phc-nav-inset));
+	transform-origin: calc(100% - var(--phc-hit-center)) 50%;
+}
+.callout[data-callout="periodic"] > .phc-nav:focus-visible {
+	box-shadow: 0 0 0 2px var(--background-modifier-border-focus);
+	outline: none;
+}
+
+/* Increase the tint and nudge in the arrow's direction on pointer devices. */
+@media (hover: hover) {
+	.callout[data-callout="periodic"] > .phc-nav:hover {
+		--phc-nav-scale: 1.2;
+		--phc-nav-strength: 16%;
+	}
+	.callout[data-callout="periodic"] > .phc-prev:hover {
+		--phc-nav-shift: -2px;
+	}
+	.callout[data-callout="periodic"] > .phc-next:hover {
+		--phc-nav-shift: 2px;
+	}
+}
+.callout[data-callout="periodic"] > .phc-nav:active {
+	--phc-nav-shift: 0px;
+	--phc-nav-scale: 0.9;
+	transition-duration: 80ms;
+}
+
+/* Keep missing targets legible against the theme's callout background. */
+.callout[data-callout="periodic"] > .phc-nav[data-phc-exists="0"] {
+	--phc-nav-strength: 4%;
+	color: var(--text-muted);
+	color: color-mix(in srgb, var(--text-normal) 70%, var(--text-muted));
+}
+@media (hover: hover) {
+	.callout[data-callout="periodic"] > .phc-nav[data-phc-exists="0"]:not([aria-disabled="true"]):hover {
+		--phc-nav-strength: 10%;
+		color: var(--text-normal);
+	}
+}
+
+/* Target note does not exist and creating notes is off: faint and still. */
+.callout[data-callout="periodic"] > .phc-nav[aria-disabled="true"],
+.callout[data-callout="periodic"] > .phc-nav[aria-disabled="true"]:is(:hover, :active) {
+	--phc-nav-shift: 0px;
+	--phc-nav-scale: 1;
+	--phc-nav-strength: 4%;
+	color: var(--text-faint);
+	cursor: not-allowed;
+	opacity: 1;
+}
+
+/* ===== Emoji arrows (plugin setting, published as body state) ===== */
+body.phc-arrows-emoji .callout[data-callout="periodic"] > .phc-nav svg {
+	display: none;
+}
+body.phc-arrows-emoji .callout[data-callout="periodic"] > .phc-nav {
+	background-color: transparent;
+}
+body.phc-arrows-emoji .callout[data-callout="periodic"] > .phc-nav[data-phc-exists="0"] {
+	opacity: 0.45;
+}
+body.phc-arrows-emoji .callout[data-callout="periodic"] > .phc-prev::before {
+	content: var(--phc-emoji-prev, "⬅️");
+}
+body.phc-arrows-emoji .callout[data-callout="periodic"] > .phc-next::before {
+	content: var(--phc-emoji-next, "➡️");
+}
+
+/* ===== Warning in place of the arrows ===== */
+.callout[data-callout="periodic"] > .phc-warning {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--size-4-1);
+	margin-top: var(--size-4-2);
+	color: var(--text-normal);
+	font-size: var(--font-ui-smaller);
+	line-height: var(--line-height-tight);
+}
+.callout[data-callout="periodic"] > .phc-warning > .phc-warning-icon {
+	--icon-size: var(--icon-xs);
+	display: flex;
+	flex: none;
+	align-items: center;
+	height: calc(1em * var(--line-height-tight));
+	color: var(--text-warning);
+}
+.callout[data-callout="periodic"] > .phc-warning > .phc-warning-text {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+/* ===== Mobile ===== */
+body.is-mobile .callout[data-callout="periodic"]:where(.phc-enhanced) {
+	--phc-nav-size: 32px;
+	--phc-icon-size: 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.callout[data-callout="periodic"] > .phc-nav,
+	.callout[data-callout="periodic"] > .phc-nav:is(:hover, :active) {
+		--phc-nav-shift: 0px;
+		--phc-nav-scale: 1;
+		transition: none;
+	}
+}
+
+@media print {
+	.callout[data-callout="periodic"] > .phc-nav {
+		display: none;
+	}
+}
+
+/* ===== Settings tab ===== */
+.phc-validation {
+	margin: calc(-1 * var(--size-4-2)) 0 var(--size-4-3);
+	color: var(--text-error);
+	font-size: var(--font-ui-smaller);
+}
+.phc-validation.is-hidden {
+	display: none;
+}

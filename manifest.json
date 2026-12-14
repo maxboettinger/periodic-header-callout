@@ -1,0 +1,10 @@
+{
+	"id": "periodic-header-callout",
+	"name": "Periodic Header Callout",
+	"version": "1.0.0",
+	"minAppVersion": "1.6.2",
+	"description": "Add previous and next arrows to a periodic callout so you can step through daily, weekly, monthly, quarterly, yearly and custom periodic notes.",
+	"author": "Max Boettinger",
+	"authorUrl": "https://github.com/maxboettinger",
+	"isDesktopOnly": false
+}
