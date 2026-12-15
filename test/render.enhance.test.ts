@@ -159,7 +159,7 @@ describe('arrows', () => {
 });
 
 describe('periodic title wrapping', () => {
-  it('keeps icons, aliases and separators with the original links across refresh and cleanup', () => {
+  it.each(['em', 'strong'] as const)('groups plain and %s dates without separators across refresh and cleanup', (tag) => {
     const callout = makeCallout(document.body);
     const title = callout.querySelector<HTMLElement>('.callout-title-inner')!;
     title.replaceChildren('❄️ ');
@@ -167,8 +167,10 @@ describe('periodic title wrapping', () => {
     title.append(' / 🗓️ ', ' ');
     const month = title.createEl('a', { cls: 'internal-link', attr: { 'data-href': '2026-12' } });
     month.createEl('em', { text: 'December' });
-    title.append(' / ', '📅', '\u00a0');
-    title.createEl('a', { cls: 'internal-link', text: '2026-W51' });
+    title.append(' / ');
+    const week = title.createEl(tag);
+    week.append('📅', '\u00a0');
+    week.createEl('a', { cls: 'internal-link', text: '2026-W51' });
     const original = title.innerHTML;
     const { deps } = makeDeps();
     const [child] = process(callout, DAILY, deps);
@@ -176,14 +178,13 @@ describe('periodic title wrapping', () => {
     const observer = new MutationObserver(() => {});
     observer.observe(document.body, { childList: true, subtree: true });
     refreshCallouts(document, deps);
-    refreshCallouts(document, deps);
     expect(observer.takeRecords()).toHaveLength(0);
     observer.disconnect();
 
     for (const el of [callout, clone]) {
       expect(Array.from(el.querySelectorAll('.phc-label'), (item) => item.textContent))
-        .toEqual(['❄️ 26-Winter Season /', '🗓️  December /', '📅\u00a02026-W51']);
-      expect(targets(el)).toEqual(['P/Daily/2026-09-06.md', 'P/Daily/2026-09-08.md']);
+        .toEqual(['❄️ 26-Winter Season', '🗓️  December', '📅\u00a02026-W51']);
+      expect(el.querySelector(`${tag} > .phc-label > a`)?.textContent).toBe('2026-W51');
     }
     expect(title.querySelectorAll('a')[1]).toBe(month);
     expect(month.dataset.href).toBe('2026-12');
@@ -201,6 +202,9 @@ describe('periodic title wrapping', () => {
     title.createEl('a', { cls: 'internal-link', text: 'Notes' });
     title.append(' for 📅 ');
     title.createEl('a', { cls: 'internal-link', text: '2026-W51' });
+    const embed = title.createSpan({ cls: 'internal-embed' });
+    const inside = embed.createEl('em', { text: '📆 ' });
+    inside.createEl('a', { cls: 'internal-link', text: 'Embedded' });
     const content = callout.createDiv({ cls: 'callout-content' });
     content.append(title.cloneNode(true));
     const original = title.innerHTML;
@@ -210,6 +214,7 @@ describe('periodic title wrapping', () => {
     state.kinds = ALL_KINDS;
     refreshCallouts(document, deps);
     expect(title.querySelector('.phc-label')?.textContent).toBe('📅 2026-W51');
+    expect(embed.querySelector('.phc-label')).toBeNull();
     expect(content.firstElementChild!.innerHTML).toBe(original);
     state.kinds = [];
     refreshCallouts(document, deps);

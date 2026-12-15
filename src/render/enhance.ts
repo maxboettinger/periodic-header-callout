@@ -204,19 +204,22 @@ function ownNodes(parent: HTMLElement, cls: string): HTMLElement[] {
 function mark(callout: HTMLElement, enhanced: boolean, warned: boolean): void {
   if (callout.hasClass(WARNED_CLASS) !== warned) callout.toggleClass(WARNED_CLASS, warned);
   if (callout.hasClass(ENHANCED_CLASS) !== enhanced) callout.toggleClass(ENHANCED_CLASS, enhanced);
-  syncTitleLabels(callout, enhanced && !warned);
+  const title = callout.querySelector<HTMLElement>(':scope > .callout-title > .callout-title-inner');
+  if (title) syncTitleLabels(title, enhanced && !warned);
   syncIcon(callout);
 }
 
-/** The icon and spaces can be separate text nodes. Move the link itself so its target and alias survive. */
-function syncTitleLabels(callout: HTMLElement, arrows: boolean): void {
-  const title = callout.querySelector<HTMLElement>(':scope > .callout-title > .callout-title-inner');
-  if (!title) return;
+/** Follow formatting only. Leave embeds, links and already wrapped labels alone. */
+function syncTitleLabels(title: HTMLElement, arrows: boolean): void {
+  for (const format of title.querySelectorAll<HTMLElement>(':scope > :is(em, strong, i, b, mark, del, s)')) {
+    syncTitleLabels(format, arrows);
+  }
   if (!arrows) {
     for (const label of ownNodes(title, 'phc-label')) label.replaceWith(...Array.from(label.childNodes));
     return;
   }
-  for (const link of Array.from(title.querySelectorAll(':scope > a.internal-link'))) {
+  // The icon and spaces can be separate text nodes. Move the link itself so its target and alias survive.
+  for (const link of title.querySelectorAll(':scope > a.internal-link')) {
     let prefix = link.previousSibling;
     while (prefix?.nodeType === Node.TEXT_NODE && !prefix.textContent?.trim()) prefix = prefix.previousSibling;
     if (prefix?.nodeType !== Node.TEXT_NODE) continue;
@@ -226,12 +229,7 @@ function syncTitleLabels(callout: HTMLElement, arrows: boolean): void {
     const range = title.ownerDocument.createRange();
     if (icon.index) range.setStart(prefix, icon.index);
     else range.setStartBefore(prefix);
-    // Keep a following slash off a line of its own. Leave the space after it as a break point.
-    const suffix = link.nextSibling;
-    const slash = suffix?.nodeType === Node.TEXT_NODE && /^\s*\//.exec(suffix.textContent ?? '');
-    if (!suffix || !slash) range.setEndAfter(link);
-    else if (slash[0] === suffix.textContent) range.setEndAfter(suffix);
-    else range.setEnd(suffix, slash[0].length);
+    range.setEndAfter(link);
     range.surroundContents(title.createSpan({ cls: 'phc-label' }));
   }
 }

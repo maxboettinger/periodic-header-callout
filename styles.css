@@ -34,13 +34,12 @@
 		padding-inline: max(var(--size-4-1), calc(var(--phc-hit-size) - var(--phc-nav-gutter)));
 	}
 	/* Wrap between labels. Only a label wider than the title needs to wrap inside. */
-	.callout[data-callout="periodic"] > .callout-title > .callout-title-inner > .phc-label {
+	.callout[data-callout="periodic"] > .callout-title > .callout-title-inner .phc-label {
 		display: inline-block;
 		max-width: 100%;
 		white-space: nowrap;
-		text-wrap-style: balance;
 	}
-	.callout[data-callout="periodic"] > .callout-title > .callout-title-inner > .phc-label > a {
+	.callout[data-callout="periodic"] > .callout-title > .callout-title-inner .phc-label > a {
 		white-space: normal;
 		overflow-wrap: anywhere;
 	}
