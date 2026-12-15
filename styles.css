@@ -39,6 +39,9 @@
 		max-width: 100%;
 		white-space: nowrap;
 	}
+	.callout[data-callout="periodic"] > .callout-title > .callout-title-inner :is(del, s) .phc-label {
+		text-decoration-line: line-through;
+	}
 	.callout[data-callout="periodic"] > .callout-title > .callout-title-inner .phc-label > a {
 		white-space: normal;
 		overflow-wrap: anywhere;
