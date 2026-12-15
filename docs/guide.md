@@ -4,7 +4,9 @@
 
 ## Navigation
 
-In the [sample journal](demo/vault), **Next** is dimmed on May 31 because June 1 has no entry yet. Click it to create `2026-06-01.md` in the same folder. The [daily template](demo/vault/Templates/Daily.md) fills in Monday's links and checklist. Click **Previous** to return to Sunday.
+To try the example, copy the [sample journal](demo/vault) and open the copy as a vault. [Install and enable the plugin](../README.md#installation) in that vault. Under **Settings → Periodic Header Callout**, set **Daily notes → Template** to `Templates/Daily.md` and **Weekly notes → Format** to `GGGG-[W]WW`.
+
+Open `2026-05-31.md`. **Next** is dimmed because June 1 has no entry yet. Click it to create `2026-06-01.md` in the same folder. The [daily template](demo/vault/Templates/Daily.md) fills in Monday's links and checklist. Click **Previous** to return to Sunday.
 
 <p>
   <img src="img/navigation.png" width="540" alt="The new June 1 note has links to Week 23 and June 2026, plus three unchecked survey tasks.">
@@ -167,7 +169,7 @@ For live development, symlink the repository to that plugin folder, run `npm run
 
 ### Regenerate the screenshots
 
-Use Node.js 22.12 or later on a desktop. From the repository root, install the demo dependencies once.
+The capture script requires Node.js 22.12 or later. We tested it on macOS with Node.js 22.24.0 and Obsidian 1.15.1. From the repository root, install the demo dependencies once.
 
 ```sh
 npm ci --ignore-scripts --prefix docs/demo

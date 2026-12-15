@@ -8,7 +8,7 @@ Release in this order.
 
 ## 1. Preflight
 
-`manifest.json`, `package.json`, `package-lock.json` and `versions.json` are already set to 1.0.0. For a later version, first set `minAppVersion` in `manifest.json` if it changes, then run `npm version <x.y.z> --no-git-tag-version` on a branch. Commit the four files and merge them into `main`. Without that flag npm creates a `v` tag, which the release workflow rejects.
+On a branch, update `minAppVersion` in `manifest.json` if needed. Run `npm version <x.y.z> --no-git-tag-version` to update `manifest.json`, `package.json`, `package-lock.json` and `versions.json`. Commit the four files and merge them into `main`. Without that flag npm creates a `v` tag, which the release workflow rejects.
 
 The workflow checks the version files, tests, build, lint and release assets. It does not check which commit you tag, so look at it before you tag.
 
@@ -26,9 +26,8 @@ The commit must be the one you mean to release, and the manifest must show the i
 Create the tag on that commit and push it. Use the same shell, or set `commit` to the full SHA from the preflight. The tag is the bare version, without a `v`.
 
 ```sh
-tag=1.0.0
-git tag "$tag" "$commit"
-git push origin "refs/tags/$tag"
+tag=$(git show "$commit:manifest.json" | node -p "JSON.parse(require('fs').readFileSync(0, 'utf8')).version")
+git tag "$tag" "$commit" && git push origin "refs/tags/$tag"
 ```
 
 The tag starts `.github/workflows/release.yml`. It creates a draft release with `main.js`, `manifest.json` and `styles.css` as individual assets and attests them. If the run fails, fix the cause on `main`. Then delete the tag with `git push origin ":refs/tags/$tag"` and `git tag -d "$tag"`, and start again at the preflight.

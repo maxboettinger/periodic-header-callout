@@ -1,4 +1,4 @@
-// From the repo root, with Node 22.12+ and a desktop:
+// From the repo root, with Node 22.12+ on macOS:
 // npm ci --ignore-scripts --prefix docs/demo && npm run capture --prefix docs/demo
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -78,6 +78,7 @@ async function run(temp) {
   const proc = spawn(executable, [
     '--user-data-dir=' + profile, '--remote-debugging-port=0', '--lang=en-US', '--use-mock-keychain',
   ], { cwd: temp, env: { ...process.env, HOME: temp }, stdio: ['ignore', 'ignore', 'pipe'] });
+  await once(proc, 'spawn');
   const exit = once(proc, 'exit');
   try {
     const browser = await connect(proc);
@@ -161,8 +162,6 @@ async function capture(page, vault) {
   const previous = note.locator('.phc-prev[data-phc-target="2026-05-31.md"][data-phc-exists="1"]');
   await previous.waitFor();
   const navigation = await journal('2026-W23', '2026-06');
-  await previous.click();
-  await page.waitForFunction(() => app.workspace.getActiveFile()?.path === '2026-05-31.md');
 
   const [popup] = await Promise.all([
     page.context().waitForEvent('page', { timeout: 10000 }),
