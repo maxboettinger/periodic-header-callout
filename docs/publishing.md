@@ -8,7 +8,9 @@ Release in this order.
 
 ## 1. Preflight
 
-On a branch, update `minAppVersion` in `manifest.json` if needed. Run `npm version <x.y.z> --no-git-tag-version` to update `manifest.json`, `package.json`, `package-lock.json` and `versions.json`. Commit the four files and merge them into `main`. Without that flag npm creates a `v` tag, which the release workflow rejects.
+If `manifest.json`, `package.json`, `package-lock.json` and `versions.json` already agree on the intended release, skip the version bump.
+
+For a new version, update `minAppVersion` in `manifest.json` if needed, then run `npm version <x.y.z> --no-git-tag-version` on a branch. Without that flag npm creates a `v` tag, which the release workflow rejects. Commit the four files and merge the branch into `main`.
 
 The workflow checks the version files, tests, build, lint and release assets. It does not check which commit you tag, so look at it before you tag.
 
