@@ -196,15 +196,42 @@ function setAttributes(el: HTMLElement, attrs: Record<string, string | null>): v
   }
 }
 
-/** Nodes this module put directly into the callout, never those of a nested callout. */
-function ownNodes(callout: HTMLElement, cls: string): HTMLElement[] {
-  return Array.from(callout.querySelectorAll<HTMLElement>(`:scope > .${cls}`));
+/** Only direct children, never those of a nested callout. */
+function ownNodes(parent: HTMLElement, cls: string): HTMLElement[] {
+  return Array.from(parent.querySelectorAll<HTMLElement>(`:scope > .${cls}`));
 }
 
 function mark(callout: HTMLElement, enhanced: boolean, warned: boolean): void {
   if (callout.hasClass(WARNED_CLASS) !== warned) callout.toggleClass(WARNED_CLASS, warned);
   if (callout.hasClass(ENHANCED_CLASS) !== enhanced) callout.toggleClass(ENHANCED_CLASS, enhanced);
+  const title = callout.querySelector<HTMLElement>(':scope > .callout-title > .callout-title-inner');
+  if (title) syncTitleLabels(title, enhanced && !warned);
   syncIcon(callout);
+}
+
+/** Follow formatting only. Leave embeds, links and already wrapped labels alone. */
+function syncTitleLabels(title: HTMLElement, arrows: boolean): void {
+  for (const format of title.querySelectorAll<HTMLElement>(':scope > :is(em, strong, i, b, mark, del, s)')) {
+    syncTitleLabels(format, arrows);
+  }
+  if (!arrows) {
+    for (const label of ownNodes(title, 'phc-label')) label.replaceWith(...Array.from(label.childNodes));
+    return;
+  }
+  // The icon and spaces can be separate text nodes. Move the link itself so its target and alias survive.
+  for (const link of title.querySelectorAll(':scope > a.internal-link')) {
+    let prefix = link.previousSibling;
+    while (prefix?.nodeType === Node.TEXT_NODE && !prefix.textContent?.trim()) prefix = prefix.previousSibling;
+    if (prefix?.nodeType !== Node.TEXT_NODE) continue;
+    const icon = /[\p{Extended_Pictographic}\p{Regional_Indicator}\p{Emoji_Modifier}\uFE0F\u200D]+\s*$/u.exec(prefix.textContent ?? '');
+    if (!icon) continue;
+
+    const range = title.ownerDocument.createRange();
+    if (icon.index) range.setStart(prefix, icon.index);
+    else range.setStartBefore(prefix);
+    range.setEndAfter(link);
+    range.surroundContents(title.createSpan({ cls: 'phc-label' }));
+  }
 }
 
 /** Give callouts their icon that were rendered before the plugin's stylesheet applied in this document. */

@@ -158,6 +158,70 @@ describe('arrows', () => {
   });
 });
 
+describe('periodic title wrapping', () => {
+  it.each(['em', 'strong'] as const)('groups plain and %s dates without separators across refresh and cleanup', (tag) => {
+    const callout = makeCallout(document.body);
+    const title = callout.querySelector<HTMLElement>('.callout-title-inner')!;
+    title.replaceChildren('❄️ ');
+    const season = title.createEl('a', { cls: 'internal-link', text: '26-Winter Season' });
+    title.append(' / 🗓️ ', ' ');
+    const month = title.createEl('a', { cls: 'internal-link', attr: { 'data-href': '2026-12' } });
+    month.createEl('em', { text: 'December' });
+    title.append(' / ');
+    const week = title.createEl(tag);
+    week.append('📅', '\u00a0');
+    week.createEl('a', { cls: 'internal-link', text: '2026-W51' });
+    const original = title.innerHTML;
+    const { deps } = makeDeps();
+    const [child] = process(callout, DAILY, deps);
+    const clone = cloneOf(callout);
+    const observer = new MutationObserver(() => {});
+    observer.observe(document.body, { childList: true, subtree: true });
+    refreshCallouts(document, deps);
+    expect(observer.takeRecords()).toHaveLength(0);
+    observer.disconnect();
+
+    for (const el of [callout, clone]) {
+      expect(Array.from(el.querySelectorAll('.phc-label'), (item) => item.textContent))
+        .toEqual(['❄️ 26-Winter Season', '🗓️  December', '📅\u00a02026-W51']);
+      expect(el.querySelector(`${tag} > .phc-label > a`)?.textContent).toBe('2026-W51');
+    }
+    expect(title.querySelectorAll('a')[1]).toBe(month);
+    expect(month.dataset.href).toBe('2026-12');
+    child!.unload();
+    expect(title.innerHTML).toBe(original);
+    expect(title.querySelector('a')).toBe(season);
+    cleanupAll(document);
+    expect(clone.querySelector('.callout-title-inner')!.innerHTML).toBe(original);
+  });
+
+  it('leaves prose, ordinary links and callout content alone when arrows come and go', () => {
+    const callout = makeCallout(document.body);
+    const title = callout.querySelector<HTMLElement>('.callout-title-inner')!;
+    title.replaceChildren('See ');
+    title.createEl('a', { cls: 'internal-link', text: 'Notes' });
+    title.append(' for 📅 ');
+    title.createEl('a', { cls: 'internal-link', text: '2026-W51' });
+    const embed = title.createSpan({ cls: 'internal-embed' });
+    const inside = embed.createEl('em', { text: '📆 ' });
+    inside.createEl('a', { cls: 'internal-link', text: 'Embedded' });
+    const content = callout.createDiv({ cls: 'callout-content' });
+    content.append(title.cloneNode(true));
+    const original = title.innerHTML;
+    const { state, deps } = makeDeps({ kinds: [] });
+    process(callout, DAILY, deps);
+    expect(title.innerHTML).toBe(original);
+    state.kinds = ALL_KINDS;
+    refreshCallouts(document, deps);
+    expect(title.querySelector('.phc-label')?.textContent).toBe('📅 2026-W51');
+    expect(embed.querySelector('.phc-label')).toBeNull();
+    expect(content.firstElementChild!.innerHTML).toBe(original);
+    state.kinds = [];
+    refreshCallouts(document, deps);
+    expect(title.innerHTML).toBe(original);
+  });
+});
+
 describe('warnings', () => {
   it('disabled weekly pin shows a warning, no arrows and keeps the breadcrumb after unload', () => {
     const { callout, children } = render(DAILY, { metadata: 'weekly', kinds: disabledWeekly });
