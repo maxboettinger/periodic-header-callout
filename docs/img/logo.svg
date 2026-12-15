@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 152 96" role="img" aria-labelledby="phc-title">
+  <title id="phc-title">Periodic Header Callout</title>
+  <g fill="#7051dc">
+    <path id="phc-arrow" d="M53 19H35a8 8 0 0 0-5.7 2.4L5 46a6 6 0 0 0-.6 7.7l14.4 20A8 8 0 0 0 25.3 77H43L23 50Z"/>
+    <use href="#phc-arrow" transform="rotate(180 76 48)"/>
+  </g>
+  <path fill="#fa634e" d="M64 10a6 6 0 0 1 6-5h32L88 89 72 73 50 89Z"/>
+  <path fill="#c33743" d="m72 73 20-8-4 24Z"/>
+</svg>

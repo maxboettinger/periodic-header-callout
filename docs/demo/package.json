@@ -1,0 +1,12 @@
+{
+  "name": "periodic-header-callout-demo",
+  "private": true,
+  "scripts": {
+    "capture": "node capture.mjs"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "obsidian-launcher": "3.5.0",
+    "playwright-core": "1.66.0"
+  }
+}

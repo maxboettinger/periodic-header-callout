@@ -1,6 +1,6 @@
 {
   "name": "periodic-header-callout",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Add previous and next arrows to a periodic callout so you can step through daily, weekly, monthly, quarterly, yearly and custom periodic notes.",
   "main": "main.js",
   "type": "module",
